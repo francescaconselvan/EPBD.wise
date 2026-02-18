@@ -1,0 +1,48 @@
+{
+    "No policy: CO2=0\u20ac/t,<br>noMEPS/noMEPS, const PEF, eelab":
+        "2_no_pol_ep_ab"
+
+    "No policy: CO2=0\u20ac/t,<br>noMEPS/noMEPS, const PEF, opt":
+        "2_no_pol_ep_install_iopt_noMEPS"
+
+    "1a-opt: CO2=75\u20ac/t,<br>MEPS/MEPS, no new foss, const PEF":
+        "8_nofoss_co2_75_install_iopt_MEPS_sub"
+
+    "1b-opt: CO2=300\u20ac/t,<br>noMEPS/MEPS, const PEF":
+        "Res.: 6_co2_300_install_iopt_noMEPS",
+        "Ter.: 6_co2_300_install_iopt_MEPS_sub"
+
+    "2a-opt: CO2=75\u20ac/t,<br>MEPS/MEPS, const PEF":
+        "4_low_pol_co2_75_install_iopt_MEPS_sub"
+
+    "2b-opt: CO2=300\u20ac/t,<br>noMEPS/noMEPS, const PEF":
+        "6_co2_300_install_iopt_noMEPS"
+
+    "3-opt: CO2=75\u20ac/t,<br>noMEPS/MEPS, const PEF":
+        "Res.: 4_low_pol_co2_75_install_iopt_noMEPS",
+        "Ter.: 4_low_pol_co2_75_install_iopt_MEPS_sub"
+
+    "No policy: CO2=0\u20ac/t,<br>noMEPS/noMEPS, low PEF, eelab":
+        "3_no_pol_ep_low_pef_ab"
+
+    "No policy: CO2=0\u20ac/t,<br>noMEPS/noMEPS, low PEF, opt":
+        "3_no_pol_ep_low_pef_install_iopt_noMEPS"
+
+    "1a-opt: CO2=75\u20ac/t,<br>MEPS/MEPS, no new foss, low PEF":
+        "9_nofoss_co2_75_low_pef_install_iopt_MEPS_sub"
+
+    "1b-opt: CO2=300\u20ac/t,<br>noMEPS/MEPS, low PEF":
+        "Res.: 7_co2_300_low_pef_install_iopt_noMEPS",
+        "Ter.: 7_co2_300_low_pef_install_iopt_MEPS_sub"
+
+    "2a-opt: CO2=75\u20ac/t,<br>MEPS/MEPS, low PEF":
+        "5_low_pol_co2_75_low_pef_install_iopt_MEPS_sub"
+
+    "2b-opt: CO2=300\u20ac/t,<br>noMEPS/noMEPS, low PEF":
+        "7_co2_300_low_pef_install_iopt_noMEPS"
+
+    "3-opt: CO2=75\u20ac/t,<br>noMEPS/MEPS, low PEF":
+        "Res.: 5_low_pol_co2_75_low_pef_install_iopt_noMEPS",
+        "Ter.: 5_low_pol_co2_75_low_pef_install_iopt_MEPS_sub"
+
+}

@@ -1,0 +1,21 @@
+# Data files
+*.xlsx
+*.xls
+*.csv
+
+# Output files
+*.html
+*.png
+*.pdf
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -46,12 +46,13 @@ GROUPS = [
 def process_country(df):
     available = set(df["scenario"].unique())
     x_offset = 0
-    result = {"scenarios": {}, "thresholds": []}
+    result = {"scenarios": {}, "thresholds": [], "separators": []}
 
     for lbl, scen_name in SCENARIOS.items():
         if scen_name in available:
             result["scenarios"][lbl] = []
 
+    prev_sf = None
     for (bcat, sf) in GROUPS:
         mask = (df["building_category"] == bcat) & (df["service_factor"] == sf)
         group_df = df[mask]
@@ -65,6 +66,11 @@ def process_country(df):
 
         x_max = baseline_grp["gross_floor_area_cum_sum"].max()
         threshold_val = baseline_grp["threshold"].iloc[0]
+
+        # Record separator between service factor blocks
+        if prev_sf is not None and sf != prev_sf:
+            result["separators"].append(round(x_offset / 1e6, 4))
+        prev_sf = sf
 
         for lbl, scen_name in SCENARIOS.items():
             if scen_name not in available:
@@ -83,6 +89,8 @@ def process_country(df):
             "x0": round(x_offset / 1e6, 4),
             "x1": round((x_offset + x_max) / 1e6, 4),
             "value": round(threshold_val, 2),
+            "label": bcat,
+            "sf": sf,
         })
         x_offset += x_max
 
@@ -175,20 +183,74 @@ html = f"""<!DOCTYPE html>
         legendgroup: "Threshold 2033",
         showlegend: firstT,
         line: {{ color: THRESH_COLOR, width: 2 }},
-        hovertemplate: "<b>Threshold 2033</b><br>%{{y:.1f}} kWh/(m²·yr)<extra></extra>"
+        hovertemplate: "<b>Threshold 2033</b> – " + seg.label + "<br>%{{y:.1f}} kWh/(m²·yr)<extra></extra>"
       }});
       firstT = false;
     }}
 
+    // Build shapes and annotations
+    const shapes = [];
+    const annotations = [];
+
+    // Thin dotted vertical lines between building categories within the same SF block
+    for (let i = 0; i < cd.thresholds.length - 1; i++) {{
+      const t = cd.thresholds[i];
+      const next = cd.thresholds[i + 1];
+      if (t.sf === next.sf) {{
+        shapes.push({{
+          type: "line", x0: t.x1, x1: t.x1, y0: 0, y1: 1,
+          xref: "x", yref: "paper",
+          line: {{ color: "#ddd", width: 1, dash: "dot" }}
+        }});
+      }}
+    }}
+
+    // Bold separator between exclusive SF and inclusive SF blocks
+    for (const sep of cd.separators) {{
+      shapes.push({{
+        type: "line", x0: sep, x1: sep, y0: 0, y1: 1,
+        xref: "x", yref: "paper",
+        line: {{ color: "#999", width: 2 }}
+      }});
+    }}
+
+    // Building category labels below x-axis
+    for (const t of cd.thresholds) {{
+      const xMid = (t.x0 + t.x1) / 2;
+      annotations.push({{
+        x: xMid, y: -0.06, xref: "x", yref: "paper",
+        text: t.label, showarrow: false,
+        font: {{ size: 10, color: "#555" }},
+        textangle: -30, xanchor: "right"
+      }});
+    }}
+
+    // Service factor block labels inside the plot at the top
+    const sfGroups = {{}};
+    for (const t of cd.thresholds) {{
+      if (!sfGroups[t.sf]) sfGroups[t.sf] = {{ x0: t.x0, x1: t.x1 }};
+      else sfGroups[t.sf].x1 = t.x1;
+    }}
+    for (const [sf, range] of Object.entries(sfGroups)) {{
+      annotations.push({{
+        x: (range.x0 + range.x1) / 2, y: 0.97, xref: "x", yref: "paper",
+        text: "<b>" + sf + "</b>", showarrow: false,
+        font: {{ size: 13, color: "#444" }},
+        bgcolor: "rgba(255,255,255,0.7)", borderpad: 4
+      }});
+    }}
+
     Plotly.newPlot("chart", traces, {{
       title: {{ text: "PED Distribution and MEPS Thresholds – residential sector – " + country, font: {{ size: 15 }} }},
-      xaxis: {{ title: "Share of conditional floor area (by building category)", showgrid: false, zeroline: false, showticklabels: false }},
+      xaxis: {{ title: "", showgrid: false, zeroline: false, showticklabels: false }},
       yaxis: {{ title: "Specific PED (kWh/(m²·yr))", rangemode: "tozero", gridcolor: "#e0e0e0" }},
       legend: {{ x: 1.01, xanchor: "left", y: 1, bgcolor: "rgba(255,255,255,0.9)", bordercolor: "#ccc", borderwidth: 1 }},
       hovermode: "closest",
       plot_bgcolor: "white",
       paper_bgcolor: "white",
-      margin: {{ l: 70, r: 170, t: 60, b: 60 }}
+      margin: {{ l: 70, r: 170, t: 60, b: 110 }},
+      shapes: shapes,
+      annotations: annotations
     }}, {{ responsive: true }});
   }}
 
